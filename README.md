@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Marriage Hall Booking Management System (Mini Project 7)
 
 Spring Boot 3 REST API + Bootstrap 5 / Vanilla JS frontend, H2 database, Spring Data JPA.
@@ -67,3 +68,6 @@ To start again from 1: stop the app, delete the `data` folder in the project roo
 3. If the repo root contains this project folder, open *Advanced* and set **Root Directory** to the folder name; keep **Dockerfile Path** as `./Dockerfile`.
 4. Instance type: Free. Deploy. The app reads Render's `PORT` automatically; open the `.onrender.com` URL.
 Note: on the free plan the instance sleeps after inactivity and the H2 file is wiped on restart/redeploy - use an external database for permanent data.
+=======
+# Spring_boot_mini_project
+>>>>>>> c408c5665b9985c9ad0715e82495e20fad259b6d
