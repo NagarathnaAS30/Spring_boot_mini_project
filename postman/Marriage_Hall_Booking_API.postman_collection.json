@@ -1,0 +1,548 @@
+{
+  "info": {
+    "name": "Marriage Hall Booking API",
+    "description": "Mini Project 7 - Spring Boot REST API (/api/v1/hall-bookings). Start the app, then run the collection top to bottom (Collection Runner). HallBookAdd stores bookingId for the following requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. CRUD",
+      "item": [
+        {
+          "name": "HallBookAdd",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings"
+              ]
+            },
+            "description": "POST /api/v1/hall-bookings -> 201 HallBookingDTO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ravi Kumar\",\n  \"hallName\": \"{{hallName}}\",\n  \"eventDate\": \"{{eventDate}}\",\n  \"hallCapacity\": 300,\n  \"rentAmount\": 150000.00,\n  \"bookingStatus\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// unique hall + a future date so repeated runs never clash",
+                  "const d = new Date(); d.setDate(d.getDate() + 90 + Math.floor(Math.random() * 200));",
+                  "pm.collectionVariables.set(\"eventDate\", d.toISOString().split(\"T\")[0]);",
+                  "pm.collectionVariables.set(\"hallName\", \"Postman Hall \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Booking id returned\", function () { pm.expect(b.bookingId).to.be.a(\"number\"); });",
+                  "pm.test(\"Status saved in upper case\", function () { pm.expect(b.bookingStatus).to.eql(\"CONFIRMED\"); });",
+                  "pm.collectionVariables.set(\"bookingId\", b.bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HallBookAdd - Double booking (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings"
+              ]
+            },
+            "description": "Same hall + same date -> conflict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ravi Kumar\",\n  \"hallName\": \"{{hallName}}\",\n  \"eventDate\": \"{{eventDate}}\",\n  \"hallCapacity\": 300,\n  \"rentAmount\": 150000.00,\n  \"bookingStatus\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Conflict message\", function () { pm.expect(pm.response.json().message).to.include(\"already booked\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HallBookDisplay",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings"
+              ]
+            },
+            "description": "GET /api/v1/hall-bookings -> 200 List<HallBookingDTO>"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HallBookGetId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "GET /api/v1/hall-bookings/{id} -> 200"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Correct id\", function () { pm.expect(pm.response.json().bookingId).to.eql(Number(pm.collectionVariables.get(\"bookingId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HallBookUpdate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "PUT /api/v1/hall-bookings/{id} -> 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ravi Kumar\",\n  \"hallName\": \"{{hallName}}\",\n  \"eventDate\": \"{{eventDate}}\",\n  \"hallCapacity\": 350,\n  \"rentAmount\": 175000.00,\n  \"bookingStatus\": \"PENDING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Capacity updated\", function () { pm.expect(pm.response.json().hallCapacity).to.eql(350); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Reports",
+      "item": [
+        {
+          "name": "Rep: Dates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/reports/dates?start={{startDate}}&end={{endDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "reports",
+                "dates"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{endDate}}"
+                }
+              ]
+            },
+            "description": "GET .../reports/dates?start=&end= -> 200"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rep: Capacity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/reports/capacity?minCapacity={{minCapacity}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "reports",
+                "capacity"
+              ],
+              "query": [
+                {
+                  "key": "minCapacity",
+                  "value": "{{minCapacity}}"
+                }
+              ]
+            },
+            "description": "GET .../reports/capacity?minCapacity= -> 200"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"All rows meet min capacity\", function () { const m = Number(pm.collectionVariables.get(\"minCapacity\")); pm.response.json().forEach(b => pm.expect(b.hallCapacity).to.be.at.least(m)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rep: Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/reports/status?status={{status}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "reports",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "{{status}}"
+                }
+              ]
+            },
+            "description": "GET .../reports/status?status= -> 200"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Negative tests",
+      "item": [
+        {
+          "name": "Validation errors (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings"
+              ]
+            },
+            "description": "Past date, capacity <= 50, rent <= 0, blank name, bad status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"\",\n  \"hallName\": \"Tiny Hall\",\n  \"eventDate\": \"2020-01-01\",\n  \"hallCapacity\": 20,\n  \"rentAmount\": -5,\n  \"bookingStatus\": \"UNKNOWN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error JSON has message\", function () { pm.expect(pm.response.json()).to.have.property(\"message\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Booking not found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "999999"
+              ]
+            },
+            "description": "Unknown id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad report dates (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/reports/dates?start=2030-12-31&end=2030-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "reports",
+                "dates"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "2030-12-31"
+                },
+                {
+                  "key": "end",
+                  "value": "2030-01-01"
+                }
+              ]
+            },
+            "description": "end before start"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Cleanup",
+      "item": [
+        {
+          "name": "HallBookCancel",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hall-bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hall-bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "DELETE /api/v1/hall-bookings/{id} -> 204 (run last)"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"No body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bookingId",
+      "value": "1"
+    },
+    {
+      "key": "hallName",
+      "value": "Grand Royal Hall"
+    },
+    {
+      "key": "eventDate",
+      "value": "2027-12-31"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-01-01"
+    },
+    {
+      "key": "endDate",
+      "value": "2035-12-31"
+    },
+    {
+      "key": "minCapacity",
+      "value": "100"
+    },
+    {
+      "key": "status",
+      "value": "CONFIRMED"
+    }
+  ]
+}

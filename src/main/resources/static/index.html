@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shubh Vivah | Marriage Hall Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a class="brand" href="#bookings" data-view="bookings">
+            <span class="brand-logo">S</span>
+            <span><span class="brand-name">Shubh Vivah</span><small class="brand-sub">Hall Booking</small></span>
+        </a>
+        <div class="nav-tabs-lite">
+            <a href="#bookings" data-view="bookings" class="active">Bookings</a>
+            <a href="#api" data-view="api">API guide</a>
+        </div>
+    </div>
+</nav>
+
+<div id="viewBookings">
+
+<!-- HERO -->
+<header class="hero">
+    <div class="container text-center position-relative">
+        <div class="hero-ring">&#128141;</div>
+        <p class="hero-kicker">Banquet &amp; Marriage Hall Reservations</p>
+        <h1 class="hero-title">Shubh <span>Vivah</span></h1>
+        <p class="hero-sub">Reserve the perfect hall for the perfect day &mdash; conflict-free, in seconds.</p>
+        <button class="btn btn-gold btn-lg" id="btnAdd"><span>&#10010; New Booking</span></button>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0,40 C240,90 480,0 720,40 C960,80 1200,10 1440,40 L1440,80 L0,80 Z"></path></svg>
+</header>
+
+<main class="container main-wrap">
+
+    <!-- STATS -->
+    <section class="row g-3 mb-4" id="stats">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card s1"><div class="stat-icon">&#128197;</div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Bookings</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card s2"><div class="stat-icon">&#9989;</div><div class="stat-num" id="statConfirmed">0</div><div class="stat-label">Confirmed</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card s3"><div class="stat-icon">&#8987;</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card s4"><div class="stat-icon">&#128176;</div><div class="stat-num" id="statRevenue">0</div><div class="stat-label">Confirmed Revenue (&#8377;)</div></div>
+        </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="panel mb-4">
+        <div class="panel-title">&#10024; Smart Reports</div>
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <label class="form-label">Event date range</label>
+                <div class="input-group">
+                    <input type="date" id="repStart" class="form-control">
+                    <span class="input-group-text">to</span>
+                    <input type="date" id="repEnd" class="form-control">
+                    <button class="btn btn-maroon" id="btnRepDates">Search</button>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Minimum capacity</label>
+                <div class="input-group">
+                    <input type="number" id="repCapacity" class="form-control" min="0" placeholder="e.g. 200">
+                    <button class="btn btn-maroon" id="btnRepCapacity">Search</button>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Booking status</label>
+                <div class="input-group">
+                    <select id="repStatus" class="form-select">
+                        <option value="CONFIRMED">CONFIRMED</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                    <button class="btn btn-maroon" id="btnRepStatus">Search</button>
+                    <button class="btn btn-outline-maroon" id="btnShowAll" title="Show all bookings">&#8635; All</button>
+                </div>
+            </div>
+        </div>
+        <hr class="my-3">
+        <label class="form-label d-block">Quick filter by marriage hall</label>
+        <div id="hallFilter" class="hall-btn-row"></div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="panel p-0 overflow-hidden mb-5">
+        <div class="table-head">
+            <span class="fw-semibold" id="tableTitle">All Bookings</span>
+            <span class="count-pill" id="rowCount">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 booking-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Hall</th>
+                    <th>Event Date</th>
+                    <th>Capacity</th>
+                    <th>Rent (&#8377;)</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="bookingTableBody">
+                <tr><td colspan="8" class="state-cell"><div class="spinner-ring"></div><div>Loading bookings...</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</div>
+
+<!-- API GUIDE VIEW -->
+<div id="viewApi" class="d-none">
+    <section class="container api-wrap">
+        <h2 class="api-title">REST API</h2>
+        <p class="api-sub">Base path <code>/api/v1/hall-bookings</code>. Dates use <code>yyyy-MM-dd</code>.
+            Click any row to jump to it, then press <b>Send request</b> to try that endpoint live.</p>
+
+        <div class="panel p-0 overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table api-table align-middle mb-0">
+                    <thead>
+                    <tr><th>Operation</th><th>HTTP</th><th>Path</th><th>Input</th><th>Output</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="apiTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="apiCards"></div>
+    </section>
+</div>
+
+<footer class="footer text-center">Made with &#10084; for happy beginnings &middot; Marriage Hall Booking Management System</footer>
+
+<!-- Add / Edit Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content royal-modal" id="bookingForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">New Booking</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="formAlert"></div>
+                <input type="hidden" id="bookingId">
+                <div class="mb-3">
+                    <label class="form-label" for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" class="form-control" maxlength="100" placeholder="e.g. Ravi Kumar" required>
+                    <div class="invalid-feedback">Customer name is required.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label d-block">Choose a marriage hall</label>
+                    <div id="hallButtons" class="hall-btn-row"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="hallName">Hall Name</label>
+                    <input type="text" id="hallName" class="form-control" maxlength="100" placeholder="e.g. Grand Royal Hall" required>
+                    <div class="invalid-feedback">Hall name is required.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="eventDate">Event Date</label>
+                    <input type="date" id="eventDate" class="form-control" required>
+                    <div class="invalid-feedback">Event date must be a future date.</div>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label" for="hallCapacity">Hall Capacity</label>
+                        <input type="number" id="hallCapacity" class="form-control" min="51" placeholder="> 50" required>
+                        <div class="invalid-feedback">Capacity must be greater than 50.</div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label" for="rentAmount">Rent Amount (&#8377;)</label>
+                        <input type="number" id="rentAmount" class="form-control" min="0.01" step="0.01" placeholder="> 0" required>
+                        <div class="invalid-feedback">Rent must be greater than 0.</div>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="bookingStatus">Booking Status</label>
+                    <select id="bookingStatus" class="form-select" required>
+                        <option value="CONFIRMED">CONFIRMED</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-gold" id="btnSave"><span>Save Booking</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete / Cancel confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content royal-modal">
+            <div class="modal-header danger">
+                <h5 class="modal-title">Cancel Booking</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="deleteMessage">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep it</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDelete">Yes, cancel booking</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

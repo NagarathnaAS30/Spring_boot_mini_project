@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: marriage-hall-booking
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/hall-bookings
