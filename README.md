@@ -71,4 +71,21 @@ Note: on the free plan the instance sleeps after inactivity and the H2 file is w
 =======
 # Spring_boot_mini_project
 >>>>>>> c408c5665b9985c9ad0715e82495e20fad259b6d
-https://spring-boot-mini-project.onrender.com/
+
+
+
+<img width="1533" height="692" alt="Screenshot 2026-12-01 175237" src="https://github.com/user-attachments/assets/7178f18e-73da-40bb-80b0-d6678d589477" />
+
+<img width="1465" height="741" alt="Screenshot 2026-12-01 175307" src="https://github.com/user-attachments/assets/cb045c13-7aa1-4986-83ba-f00b40a1bfad" />
+
+
+<img width="1522" height="722" alt="Screenshot 2026-12-01 175414" src="https://github.com/user-attachments/assets/4984a32b-44ab-4750-94f8-2241f3b1cdbf" />
+
+<img width="1521" height="687" alt="Screenshot 2026-12-01 211216" src="https://github.com/user-attachments/assets/93e7e7cb-e4e6-4b67-89d2-70309c91a457" />
+
+<img width="1496" height="633" alt="Screenshot 2026-12-01 211236" src="https://github.com/user-attachments/assets/3e4ddd17-0544-4173-a269-b33371e80995" />
+
+
+
+
+
