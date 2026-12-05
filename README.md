@@ -76,7 +76,8 @@ Note: on the free plan the instance sleeps after inactivity and the H2 file is w
 
 <img width="1533" height="692" alt="Screenshot 2026-12-01 175237" src="https://github.com/user-attachments/assets/7178f18e-73da-40bb-80b0-d6678d589477" />
 
-<img width="1465" height="741" alt="Screenshot 2026-12-01 175307" src="https://github.com/user-attachments/assets/cb045c13-7aa1-4986-83ba-f00b40a1bfad" />
+<img width="546" height="567" alt="Screenshot 2026-12-05 220639" src="https://github.com/user-attachments/assets/39ee16e6-3064-4aad-bf85-75b5e7ee6b61" />
+
 
 
 <img width="1522" height="722" alt="Screenshot 2026-12-01 175414" src="https://github.com/user-attachments/assets/4984a32b-44ab-4750-94f8-2241f3b1cdbf" />
